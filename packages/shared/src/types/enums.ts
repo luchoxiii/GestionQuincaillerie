@@ -86,6 +86,7 @@ export enum PaymentMethodCode {
   CREDIT = 'CREDIT',
   TRANSFER = 'TRANSFER',
   CHECK = 'CHECK',
+  CURRENT_ACCOUNT = 'CURRENT_ACCOUNT',
   OTHER = 'OTHER'
 }
 

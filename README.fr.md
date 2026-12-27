@@ -10,8 +10,9 @@
 [![Redis](https://img.shields.io/badge/Redis-7.0-DC382D.svg?logo=redis)](https://redis.io/)
 [![Docker](https://img.shields.io/badge/Docker-Compose-2496ED.svg?logo=docker)](https://www.docker.com/)
 [![Podman](https://img.shields.io/badge/Podman-Rootless%20Ready-892CA0.svg?logo=podman)](https://podman.io/)
-[![Tests](https://img.shields.io/badge/Tests-190%20Passing-brightgreen.svg)](https://vitest.dev/)
+[![Tests](https://img.shields.io/badge/Tests-250%20Passing-brightgreen.svg)](https://vitest.dev/)
 [![Audit Report](https://img.shields.io/badge/Audit-Comprehensive%20Report-blue.svg)](./AUDIT_REPORT.fr.md)
+[![System Guide](https://img.shields.io/badge/Docs-Guide%20Syst%C3%A8me-teal.svg)](./docs/GUIA_SISTEMA.md)
 
 [![WCAG 2.1](https://img.shields.io/badge/WCAG%202.1-AA%20%2F%20AAA-success.svg)](https://www.w3.org/WAI/standards-guidelines/wcag/)
 [![A11y Voice](https://img.shields.io/badge/A11y-Voice%20%26%20Audio-blueviolet.svg)](https://developer.mozilla.org/fr/docs/Web/API/Web_Speech_API)
@@ -52,7 +53,7 @@
    - [Matrice des Rôles et Permissions Granulaires (RBAC)](#matrice-des-rôles-et-permissions-granulaires-rbac)
    - [Conformité de Sécurité OWASP Top 10](#conformité-de-sécurité-owasp-top-10)
    - [Registre Cryptographique Inaltérable SHA-256](#registre-cryptographique-inaltérable-sha-256)
-5. [🧪 Suite de Tests Automatisés, Stress & Performance (190 Tests)](#-suite-de-tests-automatisés-stress--performance-190-tests)
+5. [🧪 Suite de Tests Automatisés, Stress & Performance (250 Tests)](#-suite-de-tests-automatisés-stress--performance-250-tests)
 6. [⌨️ Raccourcis Clavier & Guide Rapide d'Accessibilité](#️-raccourcis-clavier--guide-rapide-daccessibilité)
 7. [🧭 Plan de Routage de l'Application](#-plan-de-routage-de-lapplication)
 8. [🏗️ Stack Technologique & Architecture Monorepo](#️-stack-technologique--architecture-monorepo)
@@ -779,7 +780,7 @@ En vue d'expertises juridictionnelles ou de contrôles fiscaux inopinés, le log
 
 ---
 
-## 🧪 Suite de Tests Automatisés, Stress & Performance (190 Tests)
+## 🧪 Suite de Tests Automatisés, Stress & Performance (250 Tests)
 
 L'ossature de tests prévient tout dysfonctionnement et garantit que l'interface ne gèle jamais lors des journées d'affluence :
 
@@ -792,9 +793,9 @@ pnpm -r run test
 
 | Étage / Paquet | Outil de Test | Fichiers de Test | Tests Validés | Bilan |
 | :--- | :---: | :---: | :---: | :---: |
-| **Frontend Web (`apps/web`)** | Vitest 2.1.9 + JSDOM | 20 fichiers | **141 tests** | ✅ **141/141 Réussis (100%)** |
-| **Backend API (`apps/api`)** | Jest 29 + ts-jest | 8 fichiers | **49 tests** | ✅ **49/49 Réussis (100%)** |
-| **TOTAL DU MONOREPO** | Monorepo pnpm | **28 fichiers** | **190 tests** | 🏆 **190 Réussis / 0 Échec (100%)** |
+| **Frontend Web (`apps/web`)** | Vitest 2.1.9 + JSDOM | 22 fichiers | **159 tests** | ✅ **159/159 Réussis (100%)** |
+| **Backend API (`apps/api`)** | Jest 29 + ts-jest | 16 fichiers | **91 tests** | ✅ **91/91 Réussis (100%)** |
+| **TOTAL DU MONOREPO** | Monorepo pnpm | **38 fichiers** | **250 tests** | 🏆 **250 Réussis / 0 Échec (100%)** |
 
 ### 🔥 Épreuves d'Effort et de Haute Concurrence :
 - **Registre Cryptographique SHA-256 (`audit-ledger.spec.ts`)** : Effet d'avalanche, pérennité de la chaîne, détection d'altérations et de disparitions.

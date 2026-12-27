@@ -10,8 +10,9 @@
 [![Redis](https://img.shields.io/badge/Redis-7.0-DC382D.svg?logo=redis)](https://redis.io/)
 [![Docker](https://img.shields.io/badge/Docker-Compose-2496ED.svg?logo=docker)](https://www.docker.com/)
 [![Podman](https://img.shields.io/badge/Podman-Rootless%20Ready-892CA0.svg?logo=podman)](https://podman.io/)
-[![Tests](https://img.shields.io/badge/Tests-190%20Passing-brightgreen.svg)](https://vitest.dev/)
+[![Tests](https://img.shields.io/badge/Tests-250%20Passing-brightgreen.svg)](https://vitest.dev/)
 [![Audit Report](https://img.shields.io/badge/Audit-Comprehensive%20Report-blue.svg)](./AUDIT_REPORT.md)
+[![System Guide](https://img.shields.io/badge/Docs-Gu%C3%ADa%20del%20Sistema-teal.svg)](./docs/GUIA_SISTEMA.md)
 
 [![WCAG 2.1](https://img.shields.io/badge/WCAG%202.1-AA%20%2F%20AAA-success.svg)](https://www.w3.org/WAI/standards-guidelines/wcag/)
 [![A11y Voice](https://img.shields.io/badge/A11y-Voice%20%26%20Audio-blueviolet.svg)](https://developer.mozilla.org/es/docs/Web/API/Web_Speech_API)
@@ -20,7 +21,8 @@
 > **Sistema Integral de Gestión Comercial, Control de Stock Multidepósito, Facturación Dual AFIP, Terminal de Punto de Venta (POS) de Alta Velocidad y Sincronización Omnicanal para Ferreterías, Corralones y Distribuidores de Materiales.**  
 > Repositorio oficial: [https://github.com/luchoxiii/GestionQuincaillerie](https://github.com/luchoxiii/GestionQuincaillerie)  
 > 🌐 **Languages / Idiomas / Langues:** [🇪🇸 Español](./README.md) • [🇺🇸 English](./README.en.md) • [🇧🇷 Português](./README.pt.md) • [🇫🇷 Français](./README.fr.md)  
-> 📋 **Audit & Security Reports / Informes Técnicos:** [🇪🇸 Español (AUDIT_REPORT.md)](./AUDIT_REPORT.md) • [🇺🇸 English (AUDIT_REPORT.en.md)](./AUDIT_REPORT.en.md) • [🇧🇷 Português (AUDIT_REPORT.pt.md)](./AUDIT_REPORT.pt.md) • [🇫🇷 Français (AUDIT_REPORT.fr.md)](./AUDIT_REPORT.fr.md)
+> 📋 **Audit & Security Reports / Informes Técnicos:** [🇪🇸 Español (AUDIT_REPORT.md)](./AUDIT_REPORT.md) • [🇺🇸 English (AUDIT_REPORT.en.md)](./AUDIT_REPORT.en.md) • [🇧🇷 Português (AUDIT_REPORT.pt.md)](./AUDIT_REPORT.pt.md) • [🇫🇷 Français (AUDIT_REPORT.fr.md)](./AUDIT_REPORT.fr.md)  
+> 📚 **Guía Detallada (Qué Hace Cada Módulo y Archivo):** [docs/GUIA_SISTEMA.md](./docs/GUIA_SISTEMA.md)
 
 ---
 
@@ -52,7 +54,7 @@
    - [Matriz de Roles y Permisos Granulares (RBAC)](#matriz-de-roles-y-permisos-granulares-rbac)
    - [Cumplimiento de Seguridad OWASP Top 10](#cumplimiento-de-seguridad-owasp-top-10)
    - [Bitácora Forense Criptográfica Inalterable (SHA-256 Ledger)](#bitácora-forense-criptográfica-inalterable-sha-256-ledger)
-5. [🧪 Suite de Pruebas, Estrés y Rendimiento (186 Tests)](#-suite-de-pruebas-estrés-y-rendimiento-186-tests)
+5. [🧪 Suite de Pruebas, Estrés y Rendimiento (250 Tests)](#-suite-de-pruebas-estrés-y-rendimiento-250-tests)
 6. [⌨️ Atajos de Teclado del POS & Accesibilidad](#️-atajos-de-teclado-del-pos--accesibilidad)
 7. [🧭 Mapa de Rutas de la Aplicación](#-mapa-de-rutas-de-la-aplicación)
 8. [🏗️ Stack Tecnológico & Arquitectura](#️-stack-tecnológico--arquitectura)
@@ -367,8 +369,9 @@ Diseñado para soportar alta afluencia de clientes en mostrador con máxima velo
 - **Cobro Flexible y Pagos Combinados**:
   - Efectivo con calculadora de vuelto en vivo.
   - Tarjetas de Débito y Crédito con registro de cupón/lote.
-  - Transferencia bancaria y cuenta corriente.
-  - Cobros mixtos (ej. 50% efectivo y 50% transferencia).
+  - Transferencia bancaria, cuenta corriente (`CURRENT_ACCOUNT`, separada estrictamente de métodos `OTHER` como billeteras digitales para no generar deuda errónea) y cobros mixtos (ej. 50% efectivo y 50% transferencia).
+  - **Cálculo Autoritativo en Servidor y Concurrencia Segura**: El backend calcula precios, impuestos, descuentos y totales desde la base de datos (ignorando montos alterados del cliente), descuenta stock de forma condicional para impedir saldos negativos ante ventas simultáneas, guarda el **costo histórico (`costPrice`)** al momento de vender para reportes exactos y devuelve el stock al depósito original al anular una venta.
+  - **Descuentos y Cupones Inteligentes**: Al quitar un cupón promocional se conserva cualquier descuento manual previo, y al modificar cantidades o agregar ítems sobre un presupuesto cargado en POS se preservan intactos los descuentos acordados por línea.
 - **💰 Facturación en Negro con Descuento en Efectivo**:
   - Al seleccionar la modalidad **Ticket X / Remito Interno (En Negro)**, el sistema permite activar automáticamente el **Descuento por Pago en Efectivo**.
   - Selector ágil de alícuotas de mostrador: **`5%`**, **`10%`** *(predeterminado)*, **`15%`** y **`20% OFF`**.
@@ -405,14 +408,14 @@ Permite operar bajo la realidad comercial de ferreterías y corralones con total
   - Auto-generación de SKU (`ART-XXXX`), código de barras EAN-13, marcas, unidades de medida y categorías jerárquicas.
   - Vinculación bidireccional entre **Costo de Reposición**, **Margen de Ganancia (%)** y **Precio de Venta al Público**.
   - Soporte de múltiples alícuotas de IVA (21%, 10.5%, 27%, Exento 0%).
-  - **Actualización Masiva de Precios**: Aplicación de incrementos o descuentos porcentuales por rubro o marca en 1 clic.
+  - **Actualización Masiva de Precios**: Aplicación de incrementos o descuentos porcentuales filtrable por **categoría, marca y proveedor (`supplierId`)** en 1 clic, registrando historial en `PriceHistory`.
 - **Inventario Multidepósito y Kardex Inmutable**:
   - Existencias distribuidas entre Depósito Central, Salón de Ventas y sucursales.
-  - Kardex cronológico inmutable (`StockMovement`): registra Entradas por Compras, Salidas por Ventas, Ajustes manuales y Transferencias.
-  - Ajustes de inventario con justificación obligatoria para auditoría.
-  - Transferencias entre depósitos con actualización atómica de existencias.
+  - Kardex cronológico inmutable (`StockMovement`) con filtros de rango de fechas inclusivos (hasta las `23:59:59.999Z` del día final): registra Entradas por Compras, Salidas por Ventas, Ajustes manuales, Transferencias y Conteos.
+  - **Ajustes y Transferencias Atómicas**: Los ajustes utilizan incrementos atómicos (evitando pérdida de stock en operaciones concurrentes) y las transferencias descuentan condicionalmente el depósito origen.
+  - **Conteos Físicos Conciliados**: Valida que no queden ítems pendientes (`countedQty === null`) antes de finalizar y concilia automáticamente movimientos ocurridos después de iniciar el conteo para no sobrescribir ventas ni ingresos posteriores.
 - **Compras a Distribuidores y Proveedores**:
-  - Recepción de mercadería con incremento automático de existencias.
+  - Recepción total o **parcial por línea** contra órdenes de compra (`receivedQty` por ítem, marcando la orden como `PARTIAL` hasta completar todas las líneas en `RECEIVED`), con validación estricta de tasas de impuesto para evitar `NaN`.
   - Opción de recálculo automático de precios de venta al variar los costos de compra.
   - Seguimiento de saldos en cuenta corriente de proveedores y módulo de órdenes de pago.
 
@@ -464,10 +467,10 @@ Motor analítico avanzado que combina **segmentación RFM (Recencia, Frecuencia,
   - **Acceso Directo desde la Ficha 360° del Cliente (`/clientes`)**: Botón *"Ver Cotizaciones"* en el perfil del cliente que navega directamente a sus presupuestos históricos y activos.
   - Distintivos visuales en la tabla de cotizaciones (`USD` vs `ARS`), total principal y total secundario con tasa de cambio (`Equiv. $434.511 (TC: $1.350)`).
 - **⏳ Congelamiento de Precios con Validez Temporal**: Presets de 24h, 48h, 7 días, 15 días o 30 días.
-- **🚦 Semáforo Inteligente de Vigencia**: Verde (vigente con horas restantes), Amarillo (vence hoy, &lt; 12 hs), Rojo (vencido), Azul (convertido a venta).
+- **🚦 Semáforo Inteligente de Vigencia**: Verde (vigente con horas restantes), Amarillo (vence hoy, umbral exacto en milisegundos `<= 12 hs` sin falsos avisos por redondeo), Rojo (vencido), Azul (convertido a venta).
 - **📲 Envío Directo por WhatsApp con Totales Duales**: Mensaje estructurado con emojis que detalla ítems, precios unitarios en dólares o pesos, tipo de cambio pactado y el doble total (USD y su equivalente en pesos).
 - **📄 Impresión Formal A4 para Obras**: Membrete comercial con cuadro de equivalencia de divisas, tipo de cambio pactado, condiciones de obra y cuadro de conformidad para firma y sello.
-- **⚡ Conversión Directa a Venta POS**: Botón *"Cobrar en POS"* que reconvierte automáticamente los precios acordados en dólares al equivalente en pesos según la tasa acordada y los carga al carrito de mostrador sin recálculos manuales.
+- **⚡ Conversión Directa a Venta POS y Persistencia Confirmada**: Botón *"Cobrar en POS"* que reconvierte los precios acordados en dólares, preserva los **descuentos por renglón** al editar el carrito, confirma la persistencia con la API al cerrar la conversión y muestra errores explícitos si falla el almacenamiento local (`localStorage`).
 
 
 ---
@@ -805,8 +808,9 @@ Permite a cualquier operador buscar artículos, clientes y usuarios escribiendo 
   - Resuelve automáticamente equivalencias de plurales y singulares (*"clavos"* ⇄ *"clavo"*, *"tornillos"* ⇄ *"tornillo"*, *"pinturas"* ⇄ *"pintura"*, *"arandelas"* ⇄ *"arandela"*).
 - **Normalización Fonética y Sin Tildes**:
   - Elimina diacríticos y homogeneíza mayúsculas/minúsculas (*"eléctrico"* = *"electrico"*, *"cañón"* = *"canon"*, *"gómez"* = *"gomez"*).
-- **Emparejamiento Multicampo por Tokens (Multi-Token Matching)**:
+- **Emparejamiento Multicampo y Filtros Semánticos Inteligentes**:
   - Al escribir frases como *"taladro percutor 700w bosch"*, el motor tokeniza cada término y exige coincidencia en cualquier combinación de campos del artículo (Nombre, Marca, SKU, Código de Barras, Categoría o Descripción).
+  - Interpreta filtros de precio (`< 10000`, `mas de 5000`), **`bajo stock` / `reponer`** (evaluando `totalStock <= minStock` real) y **`sin stock` / `sin stock disponible` / `no disponible`** priorizando siempre la negación sobre la palabra *"disponible"* para nunca invertir resultados.
 - **Búsqueda Natural de Clientes**:
   - Búsqueda simultánea por Razón Social, Nombre de Fantasía, CUIT/CUIL (con o sin guiones), DNI, Domicilio, Localidad, Teléfono, Correo o Condición Fiscal.
 - **Búsqueda Natural de Usuarios y Operadores**:
@@ -819,8 +823,8 @@ Módulo integral de control de efectivo para mostrador comercial (`/caja`):
 
 ![Control de Caja y Cierre Z](docs/screenshots/cash_register_view.jpg)
 
-- **Apertura de Turno & Jornada**:
-  - Asignación de la terminal/caja de cobro (ej. *Caja Principal 01*, *Caja Mostrador 02*).
+- **Apertura de Turno & Jornada (Unicidad Garantizada)**:
+  - Asignación de la terminal/caja de cobro (ej. *Caja Principal 01*, *Caja Mostrador 02*) protegida por transacción `Serializable` y claves únicas en base de datos (`openRegisterKey`, `openUserKey`), impidiendo sesiones duplicadas ante aperturas simultáneas.
   - Registro de **Fondo Inicial de Cambio** (efectivo base entregado al cajero para dar vuelto).
   - Sello temporal con fecha y hora de inicio de operaciones.
 - **Paneo y Monitoreo en Tiempo Real**:
@@ -937,9 +941,9 @@ Ante posibles **auditorías legales, peritajes fiscales (AFIP) o peritajes judic
 
 ---
 
-## 🧪 Suite de Pruebas, Estrés y Rendimiento (186 Tests)
+## 🧪 Suite de Pruebas, Estrés y Rendimiento (250 Tests)
 
-El sistema cuenta con una arquitectura de pruebas automatizadas que previene regresiones y garantiza que la aplicación **no se tilde ni se congele** ante operaciones masivas de mostrador:
+El sistema cuenta con una arquitectura de pruebas automatizadas que previene regresiones funcionales, de concurrencia y de rendimiento, garantizando que la aplicación **no pierda consistencia ni se congele** ante operaciones simultáneas o masivas de mostrador:
 
 ```bash
 # Ejecutar todas las pruebas del monorepo (Frontend + Backend)
@@ -950,9 +954,19 @@ pnpm -r run test
 
 | Entorno / Capa | Framework de Pruebas | Archivos / Suites | Tests Ejecutados | Estado |
 | :--- | :---: | :---: | :---: | :---: |
-| **Frontend Web (`apps/web`)** | Vitest 2.1.9 + JSDOM | 20 archivos | **138 tests** | ✅ **138/138 Pasados (100%)** |
-| **Backend API (`apps/api`)** | Jest 29 + ts-jest | 8 archivos | **48 tests** | ✅ **48/48 Pasados (100%)** |
-| **TOTAL MONOREPO** | Monorepo pnpm | **28 archivos** | **186 tests** | 🏆 **186 Pasados / 0 Fallos (100%)** |
+| **Frontend Web (`apps/web`)** | Vitest 2.1.9 + JSDOM | 22 archivos | **159 tests** | ✅ **159/159 Pasados (100%)** |
+| **Backend API (`apps/api`)** | Jest 29 + ts-jest | 16 archivos | **91 tests** | ✅ **91/91 Pasados (100%)** |
+| **TOTAL MONOREPO** | Monorepo pnpm | **38 archivos** | **250 tests** | 🏆 **250 Pasados / 0 Fallos (100%)** |
+
+### 🛡️ Pruebas Unitarias de Integridad, Concurrencia y Regresión Agregadas:
+- **Facturación AFIP (`invoicing.service.spec.ts`)**: Neteo fiscal correcto tras notas de crédito (`VOIDED` con CAE), tipo de NC derivado del comprobante original aunque cambie la condición fiscal del cliente, CUIT dinámico del emisor en QR AFIP y persistencia durable `PENDING → AUTHORIZED/REJECTED` con resguardo de CAE y auditoría de conciliación.
+- **Cobranzas y Ventas en Efectivo (`customers.service.spec.ts`, `sales.service.spec.ts`)**: Exigencia de sesión de caja `OPEN` y registro obligatorio de `CashMovement` para todo cobro en efectivo, descuento condicional de stock, totales calculados en servidor, `costPrice` histórico, separación `CURRENT_ACCOUNT` vs `OTHER` y devolución al depósito original.
+- **Reportes (`reports.service.spec.ts`)**: Cálculo de ganancia bruta histórica con `SaleItem.costPrice` y límites horarios inclusivos hasta `23:59:59.999Z`.
+- **Compras (`purchases.service.spec.ts`)**: Recepción parcial de órdenes de compra por línea (`PARTIAL` vs `RECEIVED`) y validación de tasas de impuesto faltantes o inválidas sin `NaN`.
+- **Inventario (`inventory.service.spec.ts`)**: Conciliación de conteos físicos frente a movimientos posteriores, validación de ítems pendientes, ajustes con incremento atómico, transferencias con descuento condicional y filtro de fecha final inclusivo.
+- **Caja (`cash-register.service.spec.ts`)**: Unicidad de sesiones abiertas (`openRegisterKey`/`openUserKey`, transacción `Serializable`, manejo de `P2002`) y liberación al cerrar turno.
+- **Productos y Auditoría (`products.service.spec.ts`, `audit.service.spec.ts`)**: Filtro por `supplierId` en actualización masiva de precios, filtro real de `bajo stock` por `minStock`, prioridad de negación en `sin stock disponible` y límites horarios en bitácora.
+- **POS y Presupuestos (`pos.store.spec.ts`, `quotes.service.spec.ts`, `natural-search.spec.ts`)**: Conservación de descuentos por línea de presupuestos, retención del descuento manual al quitar cupones, confirmación de persistencia API al convertir presupuestos, errores explícitos ante fallos de `localStorage` y comparación exacta en milisegundos del aviso de vencimiento.
 
 ### 🔥 Pruebas de Estrés y Alta Concurrencia Incluidas:
 - **Bitácora Inalterable y Criptografía SHA-256 (`audit-ledger.spec.ts`)**: Validación del algoritmo SHA-256, efecto avalancha, encadenamiento secuencial, detección estricta de adulteración de datos, detección de rotura de cadena y detección de eliminación de registros intermedios.
@@ -1031,6 +1045,8 @@ pnpm -r run test
 | **Caché y Colas** | Redis 7 | Almacenamiento rápido en memoria y colas asíncronas. |
 | **Monorepo** | pnpm Workspaces | Arquitectura modular compartiendo `@ferreteria/shared`. |
 
+> 📖 **¿Querés ver el detalle archivo por archivo de qué hace cada módulo, servicio, store y regla de negocio?** Consultá la **[Guía Completa del Sistema (`docs/GUIA_SISTEMA.md`)](./docs/GUIA_SISTEMA.md)**.
+
 ### Estructura de Directorios del Monorepo:
 
 ```
@@ -1038,14 +1054,14 @@ GestionQuincaillerie/
 ├── apps/
 │   ├── api/                     # Backend NestJS 10 + Fastify
 │   │   ├── prisma/
-│   │   │   ├── schema.prisma    # 48 Modelos relacionales normalizados
+│   │   │   ├── schema.prisma    # Modelos relacionales normalizados (con costPrice, warehouseId, supplierId, CURRENT_ACCOUNT y claves únicas de caja)
 │   │   │   └── seed.ts          # Script de datos maestros iniciales
 │   │   └── src/
 │   │       ├── modules/         # Auth, Users, Products, Categories, Warehouses,
 │   │       │                    # Inventory, Suppliers, Purchases, Sales,
 │   │       │                    # CashRegister, Customers, Invoicing, Reports,
-│   │       │                    # Audit, Settings
-│   │       └── common/          # Guards, Interceptors, Decorators, Filters
+│   │       │                    # Audit, Settings, Telemetry
+│   │       └── common/          # Guards, Interceptors, Decorators, Filters, Utils (date-range.util.ts)
 │   └── web/                     # Frontend React 18/19 + Vite
 │       └── src/
 │           ├── components/
@@ -1058,11 +1074,12 @@ GestionQuincaillerie/
 │           │   └── layout/      # Sidebar, Header con F3, DashboardLayout
 │           ├── pages/           # Vistas principales (POS, Facturación, Presupuestos, etc.)
 │           ├── services/        # Clientes API, backup, excel-import, google-drive, quotes
-│           ├── stores/          # Stores reactivos Zustand (auth, pos, cash)
-│           └── hooks/           # useBarcodeScanner, useToast
+│           ├── stores/          # Stores reactivos Zustand (auth, pos, accessibility)
+│           └── hooks/           # useBarcodeScanner
 ├── packages/
-│   └── shared/                  # Paquete compartido: tipos TypeScript y schemas Zod
+│   └── shared/                  # Paquete compartido: tipos, enums, schemas Zod, natural-search y crypto SHA-256
 ├── docs/
+│   ├── GUIA_SISTEMA.md          # Guía completa: qué hace cada módulo, archivo y regla de negocio
 │   └── screenshots/             # Capturas de pantalla y demo animada (GIF)
 ├── docker-compose.yml           # Configuración de contenedores PostgreSQL 16 y Redis 7 (Docker & Podman)
 ├── pnpm-workspace.yaml          # Orquestación del monorepo con pnpm

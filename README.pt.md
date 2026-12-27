@@ -10,8 +10,9 @@
 [![Redis](https://img.shields.io/badge/Redis-7.0-DC382D.svg?logo=redis)](https://redis.io/)
 [![Docker](https://img.shields.io/badge/Docker-Compose-2496ED.svg?logo=docker)](https://www.docker.com/)
 [![Podman](https://img.shields.io/badge/Podman-Rootless%20Ready-892CA0.svg?logo=podman)](https://podman.io/)
-[![Tests](https://img.shields.io/badge/Tests-190%20Passing-brightgreen.svg)](https://vitest.dev/)
+[![Tests](https://img.shields.io/badge/Tests-250%20Passing-brightgreen.svg)](https://vitest.dev/)
 [![Audit Report](https://img.shields.io/badge/Audit-Comprehensive%20Report-blue.svg)](./AUDIT_REPORT.pt.md)
+[![System Guide](https://img.shields.io/badge/Docs-Guia%20do%20Sistema-teal.svg)](./docs/GUIA_SISTEMA.md)
 
 [![WCAG 2.1](https://img.shields.io/badge/WCAG%202.1-AA%20%2F%20AAA-success.svg)](https://www.w3.org/WAI/standards-guidelines/wcag/)
 [![A11y Voice](https://img.shields.io/badge/A11y-Voice%20%26%20Audio-blueviolet.svg)](https://developer.mozilla.org/pt-BR/docs/Web/API/Web_Speech_API)
@@ -52,7 +53,7 @@
    - [Matriz de Papéis e Permissões Granulares (RBAC)](#matriz-de-papéis-e-permissões-granulares-rbac)
    - [Conformidade de Segurança OWASP Top 10](#conformidade-de-segurança-owasp-top-10)
    - [Livro-Razão Criptográfico Inalterável SHA-256](#livro-razão-criptográfico-inalterável-sha-256)
-5. [🧪 Suíte de Testes Automatizados, Estresse & Performance (190 Testes)](#-suíte-de-testes-automatizados-estresse--performance-190-testes)
+5. [🧪 Suíte de Testes Automatizados, Estresse & Performance (250 Testes)](#-suíte-de-testes-automatizados-estresse--performance-250-testes)
 6. [⌨️ Atalhos de Teclado & Guia Rápido de Acessibilidade](#️-atalhos-de-teclado--guia-rápido-de-acessibilidade)
 7. [🧭 Mapa de Rotas da Aplicação](#-mapa-de-rotas-da-aplicação)
 8. [🏗️ Stack Tecnológico & Arquitetura do Monorepo](#️-stack-tecnológico--arquitetura-do-monorepo)
@@ -779,7 +780,7 @@ Para auditorias jurídicas, fiscais e perícias judiciais, o ERP possui um mecan
 
 ---
 
-## 🧪 Suíte de Testes Automatizados, Estresse & Performance (190 Testes)
+## 🧪 Suíte de Testes Automatizados, Estresse & Performance (250 Testes)
 
 A infraestrutura de testes garante solidez nas operações e evita congelamento do sistema sob uso intensivo:
 
@@ -792,9 +793,9 @@ pnpm -r run test
 
 | Camada / Pacote | Framework | Arquivos de Teste | Total de Testes | Resultado |
 | :--- | :---: | :---: | :---: | :---: |
-| **Frontend Web (`apps/web`)** | Vitest 2.1.9 + JSDOM | 20 arquivos | **141 testes** | ✅ **141/141 Aprovados (100%)** |
-| **Backend API (`apps/api`)** | Jest 29 + ts-jest | 8 arquivos | **49 testes** | ✅ **49/49 Aprovados (100%)** |
-| **TOTAL DO MONOREPO** | Monorepo pnpm | **28 arquivos** | **190 testes** | 🏆 **190 Aprovados / 0 Falhas (100%)** |
+| **Frontend Web (`apps/web`)** | Vitest 2.1.9 + JSDOM | 22 arquivos | **159 testes** | ✅ **159/159 Aprovados (100%)** |
+| **Backend API (`apps/api`)** | Jest 29 + ts-jest | 16 arquivos | **91 testes** | ✅ **91/91 Aprovados (100%)** |
+| **TOTAL DO MONOREPO** | Monorepo pnpm | **38 arquivos** | **250 testes** | 🏆 **250 Aprovados / 0 Falhas (100%)** |
 
 ### 🔥 Cenários de Estresse e Alta Concorrência:
 - **Livro-Razão SHA-256 (`audit-ledger.spec.ts`)**: Efeito avalanche, integridade da cadeia, detecção de adulteração e exclusão.

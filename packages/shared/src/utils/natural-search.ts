@@ -145,17 +145,16 @@ export function matchProductNatural(product: any, query: string, options?: Produ
     }
   }
 
-  // Stock semantic intents
+  // Stock semantic intents: prioritize negation over affirmative keywords (e.g. "sin stock disponible")
   const stock = Number(product.totalStock ?? product.stock ?? 0);
   const minStock = Number(product.minStock ?? 5);
 
-  const isZeroStockIntent = /(?:sin\s+stock|agotado|sin\s+existencia|stock\s*0|cero\s+stock)/i.test(rawNorm);
+  const isZeroStockIntent = /(?:sin\s+stock(?:\s+disponible)?|no\s+disponible|sin\s+disponibilidad|agotado|sin\s+existencia|stock\s*0|cero\s+stock)/i.test(rawNorm);
+  const isInStockIntent = !isZeroStockIntent && /(?:con\s+stock|en\s+stock|disponible|hay\s+stock)/i.test(rawNorm);
+
   if (isZeroStockIntent) {
     if (stock > 0) return false;
-  }
-
-  const isInStockIntent = /(?:con\s+stock|en\s+stock|disponible|hay\s+stock)/i.test(rawNorm);
-  if (isInStockIntent) {
+  } else if (isInStockIntent) {
     if (stock <= 0) return false;
   }
 
@@ -164,9 +163,9 @@ export function matchProductNatural(product: any, query: string, options?: Produ
     if (stock <= 0 || stock > minStock) return false;
   }
 
-  // Remove the special phrases from query so they don't break keyword token matching
+  // Remove the special phrases from query (negated phrases first) so they don't break keyword token matching
   let cleanQuery = rawNorm
-    .replace(/(?:sin\s+stock|agotado|sin\s+existencia|stock\s*0|cero\s+stock)/gi, ' ')
+    .replace(/(?:sin\s+stock(?:\s+disponible)?|no\s+disponible|sin\s+disponibilidad|agotado|sin\s+existencia|stock\s*0|cero\s+stock)/gi, ' ')
     .replace(/(?:con\s+stock|en\s+stock|disponible|hay\s+stock)/gi, ' ')
     .replace(/(?:bajo\s+stock|poco\s+stock|reponer|critico|stock\s+bajo)/gi, ' ')
     .replace(/(?:<|menos de|hasta)\s*\d+(?:\.\d+)?/gi, ' ')
@@ -225,13 +224,12 @@ export function matchCustomerNatural(customer: any, query: string): boolean {
     if (balance > 0) return false;
   }
 
-  // Semantic intents for banned customers
-  const isBannedIntent = /(?:vetado|vetados|bloqueado|bloqueados|inhabilitado)/i.test(rawNorm);
+  // Semantic intents for banned customers (prioritize explicit negation "no vetado")
+  const isAllowedIntent = /(?:no\s+vetado|habilitado|activo)/i.test(rawNorm);
+  const isBannedIntent = !/no\s+vetado/i.test(rawNorm) && /(?:vetado|vetados|bloqueado|bloqueados|inhabilitado)/i.test(rawNorm);
   if (isBannedIntent) {
     if (!isBanned) return false;
   }
-
-  const isAllowedIntent = /(?:habilitado|activo|no\s+vetado)/i.test(rawNorm);
   if (isAllowedIntent) {
     if (isBanned) return false;
   }

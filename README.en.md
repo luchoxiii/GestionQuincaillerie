@@ -10,8 +10,9 @@
 [![Redis](https://img.shields.io/badge/Redis-7.0-DC382D.svg?logo=redis)](https://redis.io/)
 [![Docker](https://img.shields.io/badge/Docker-Compose-2496ED.svg?logo=docker)](https://www.docker.com/)
 [![Podman](https://img.shields.io/badge/Podman-Rootless%20Ready-892CA0.svg?logo=podman)](https://podman.io/)
-[![Tests](https://img.shields.io/badge/Tests-190%20Passing-brightgreen.svg)](https://vitest.dev/)
+[![Tests](https://img.shields.io/badge/Tests-250%20Passing-brightgreen.svg)](https://vitest.dev/)
 [![Audit Report](https://img.shields.io/badge/Audit-Comprehensive%20Report-blue.svg)](./AUDIT_REPORT.en.md)
+[![System Guide](https://img.shields.io/badge/Docs-System%20Guide-teal.svg)](./docs/GUIA_SISTEMA.md)
 
 [![WCAG 2.1](https://img.shields.io/badge/WCAG%202.1-AA%20%2F%20AAA-success.svg)](https://www.w3.org/WAI/standards-guidelines/wcag/)
 [![A11y Voice](https://img.shields.io/badge/A11y-Voice%20%26%20Audio-blueviolet.svg)](https://developer.mozilla.org/en-US/docs/Web/API/Web_Speech_API)
@@ -52,7 +53,7 @@
    - [Role-Based Access Control Matrix (RBAC)](#role-based-access-control-matrix-rbac)
    - [OWASP Top 10 Compliance Verification](#owasp-top-10-compliance-verification)
    - [SHA-256 Tamper-Evident Forensic Ledger](#sha-256-tamper-evident-forensic-ledger)
-5. [🧪 Automated Test Suite, Stress & Performance (190 Tests)](#-automated-test-suite-stress--performance-190-tests)
+5. [🧪 Automated Test Suite, Stress & Performance (250 Tests)](#-automated-test-suite-stress--performance-250-tests)
 6. [⌨️ Keyboard Shortcuts & Accessibility Quick Guide](#️-keyboard-shortcuts--accessibility-quick-guide)
 7. [🧭 Application Route Map](#-application-route-map)
 8. [🏗️ Technology Stack & Monorepo Architecture](#️-technology-stack--monorepo-architecture)
@@ -787,7 +788,7 @@ For legal disputes, tax examinations, or judicial investigations, the system emb
 
 ---
 
-## 🧪 Automated Test Suite, Stress & Performance (190 Tests)
+## 🧪 Automated Test Suite, Stress & Performance (250 Tests)
 
 The test architecture ensures rock-solid operational stability and zero UI freeze under heavy sales pressure:
 
@@ -800,9 +801,9 @@ pnpm -r run test
 
 | Layer / Package | Test Framework | Test Files | Total Tests | Outcome |
 | :--- | :---: | :---: | :---: | :---: |
-| **Frontend Web (`apps/web`)** | Vitest 2.1.9 + JSDOM | 20 files | **141 tests** | ✅ **141/141 Passing (100%)** |
-| **Backend API (`apps/api`)** | Jest 29 + ts-jest | 8 files | **49 tests** | ✅ **49/49 Passing (100%)** |
-| **TOTAL MONOREPO** | Monorepo pnpm | **28 files** | **190 tests** | 🏆 **190 Passing / 0 Failures (100%)** |
+| **Frontend Web (`apps/web`)** | Vitest 2.1.9 + JSDOM | 22 files | **159 tests** | ✅ **159/159 Passing (100%)** |
+| **Backend API (`apps/api`)** | Jest 29 + ts-jest | 16 files | **91 tests** | ✅ **91/91 Passing (100%)** |
+| **TOTAL MONOREPO** | Monorepo pnpm | **38 files** | **250 tests** | 🏆 **250 Passing / 0 Failures (100%)** |
 
 ### 🔥 Included Stress & High-Concurrency Test Scenarios:
 - **SHA-256 Forensic Ledger (`audit-ledger.spec.ts`)**: Avalanche effect, chain integrity, tampering detection, deletion detection.
